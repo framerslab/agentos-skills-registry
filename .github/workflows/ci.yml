@@ -16,6 +16,12 @@ on:
         type: boolean
         default: false
 
+# A newer push to a pull request cancels its older run. A push to master, and a release's call, never
+# cancels: each runs to the end.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.release && 'release' || 'ci' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # The workflow's token can read the repository and nothing else.
 permissions:
   contents: read
